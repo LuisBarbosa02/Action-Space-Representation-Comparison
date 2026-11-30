@@ -1,0 +1,11 @@
+action_mode,seed,success_threshold,first_timesteps_at_threshold
+cartesian,42,0.8,760000
+cartesian,123,0.8,410000
+cartesian,456,0.8,750000
+cartesian,789,0.8,520000
+cartesian,1001,0.8,nan
+joint,42,0.8,nan
+joint,123,0.8,nan
+joint,456,0.8,nan
+joint,789,0.8,nan
+joint,1001,0.8,nan

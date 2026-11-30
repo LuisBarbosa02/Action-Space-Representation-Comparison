@@ -1,0 +1,6 @@
+excluded_seed,n_remaining_pairs,mean_difference_cartesian_minus_joint
+42,4,0.5345
+123,4,0.4245
+456,4,0.522
+789,4,0.534
+1001,4,0.651

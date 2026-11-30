@@ -23,6 +23,7 @@ The experiment used **Python 3.10.21** and the following main package versions:
 | Stable-Baselines3 | 2.9.0 |
 | PyTorch | 2.14.1 |
 | NumPy | 2.2.6 |
+| SciPy | 1.15.3 |
 
 The project also uses TensorBoard and Matplotlib.
 
@@ -67,16 +68,27 @@ Each final policy is evaluated on **500 deterministic episodes**. The thesis com
 python aggregate_results.py
 ```
 
-**4. Calculate per-seed and paired statistics**
+**4. Calculate statistical and per-seed comparisons**
 
 ```bash
 python statistical_analysis.py
 ```
 
-**5. Generate learning-curve plots**
+**5. Generate figures**
 
 ```bash
 python plot_results.py
+```
+
+**6. Analyze successful episodes and assess movement capabilities**
+```bash
+python analyze_successful_episodes.py
+python assess_movement.py
+```
+
+**7. Thesis tables**
+```bash
+python export_thesis_tables.py --configuration
 ```
 
 ### Files and Results
@@ -88,6 +100,8 @@ The main scripts are:
 - `train.py`, `run_experiments.py`, `callbacks.py` — train policies and record periodic evaluations.
 - `evaluate.py`, `metrics.py` — evaluate final policies and save episode-level metrics.
 - `aggregate_results.py`, `statistical_analysis.py`, `plot_results.py` — summarize and analyze results.
+- `analyze_successful_episodes.py`, `assess_movement.py` — perform the supplementary movement analyses.
+- `export_thesis_tables.py` — export thesis tables and supporting numerical results.
 
 Generated files are stored under `outputs/`, including:
 
@@ -100,7 +114,13 @@ outputs/
 ├── results/aggregate_final_results.csv
 ├── results/per_seed_final_comparison.csv
 ├── results/paired_statistical_comparison.csv
+├── results/welch_statistical_comparison.csv
+├── results/leave_one_seed_pair_out.csv
+├── results/steps_to_success_threshold.csv
+├── results/learning_success_rate_across_seeds.csv
+├── movement_assessment/
+├── thesis_tables/
 └── plots/
 ```
 
-**Reproducibility note:** The supplied `statistical_analysis.py` computes paired confidence intervals and per-seed comparisons. The later unpaired Welch sensitivity analysis were calculated based on the results supplied by the experiments.
+**Reproducibility note:** The supplied `statistical_analysis.py` computes unpaired Welch confidence intervals as the primary analysis, paired confidence intervals as a sensitivity check, and leave-one-seed-pair-out comparisons of final success. When using the saved experimental results, steps 1 and 2 and the `assess_movement.py` command can be skipped.

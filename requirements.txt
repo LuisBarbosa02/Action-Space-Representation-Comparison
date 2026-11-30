@@ -4,6 +4,7 @@ pybullet==3.2.7
 stable-baselines3==2.9.0
 numpy==2.2.6
 torch==2.14.1
+scipy==1.15.3
 tensorboard
 matplotlib
 

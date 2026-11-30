@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 from statistics import mean, stdev
 
+from scipy.stats import t
+
 from config import RESULTS_DIR, SEEDS
 
 # =========
@@ -25,7 +27,7 @@ METRICS = (
     "mean_success_object_trajectory_length_m",
 )
 
-T_CRIT_95_DF4 = 2.776445
+CONFIDENCE_LEVEL = 0.95
 
 # ----------------
 # Helper Functions
@@ -45,6 +47,16 @@ def read_summary(mode: str, seed: int) -> dict:
         raise FileNotFoundError(path)
 
     return read_single_row(path)
+
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=list(rows[0])
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
 
 # =========
 # Functions
@@ -79,6 +91,55 @@ def learning_auc(mode: str, seed: int) -> float:
     return area / total_width
 
 
+def welch_statistics(
+    cartesian: list[float], joint: list[float]
+) -> dict:
+    """Primary unpaired Welch 95% CI for Cartesian minus joint-space."""
+    nc, nj = len(cartesian), len(joint)
+
+    if min(nc, nj) < 2 or not all(
+        math.isfinite(x) for x in cartesian + joint
+    ):
+        raise ValueError(
+            "Welch analysis requires at least two finite values per group."
+        )
+
+    mc, mj = mean(cartesian), mean(joint)
+    sc, sj = stdev(cartesian), stdev(joint)
+
+    vc, vj = sc**2 / nc, sj**2 / nj
+    se = math.sqrt(vc + vj)
+    difference = mc - mj
+
+    if se == 0:
+        raise ValueError(
+            "Welch interval is undefined when both sample variances are zero."
+        )
+
+    df = (vc + vj)**2 / (
+        vc**2 / (nc - 1) + vj**2 / (nj - 1)
+    )
+
+    critical_value = float(
+        t.ppf((1 + CONFIDENCE_LEVEL) / 2, df)
+    )
+
+    return {
+        "n_cartesian": nc,
+        "n_joint": nj,
+        "cartesian_mean": mc,
+        "cartesian_sd": sc,
+        "joint_mean": mj,
+        "joint_sd": sj,
+        "mean_difference_cartesian_minus_joint": difference,
+        "standard_error": se,
+        "degrees_of_freedom": df,
+        "critical_t": critical_value,
+        "difference_95_ci_low": difference - critical_value * se,
+        "difference_95_ci_high": difference + critical_value * se,
+    }
+
+
 def paired_statistics(cartesian: list[float], joint: list[float]) -> dict:
     """
     Cartesian - Joint paired comparison across training seeds.
@@ -90,13 +151,22 @@ def paired_statistics(cartesian: list[float], joint: list[float]) -> dict:
 
     n = len(differences)
 
+    if len(cartesian) != len(joint) or n < 2:
+        raise ValueError(
+            "Paired analysis requires at least two matched observations."
+        )
+
+    critical_value = float(
+        t.ppf((1 + CONFIDENCE_LEVEL) / 2, n - 1)
+)
+
     diff_mean = mean(differences)
     diff_sd = stdev(differences)
 
     standard_error = diff_sd / math.sqrt(n)
 
-    ci_low = diff_mean - T_CRIT_95_DF4 * standard_error
-    ci_high = diff_mean + T_CRIT_95_DF4 * standard_error
+    ci_low = diff_mean - critical_value * standard_error
+    ci_high = diff_mean + critical_value * standard_error
 
     # Paired Cohen's dz.
     cohens_dz = (
@@ -158,6 +228,7 @@ def main() -> None:
         writer.writerows(per_seed_rows)
 
     statistical_rows = []
+    welch_rows = []
 
     analysis_metrics = list(METRICS) + ["success_auc"]
 
@@ -183,6 +254,10 @@ def main() -> None:
                 for seed in SEEDS
             ]
 
+        welch_rows.append({
+            "metric": metric,
+            **welch_statistics(cartesian, joint)
+        })
         stats = paired_statistics(cartesian, joint)
 
         statistical_rows.append(
@@ -193,6 +268,30 @@ def main() -> None:
         )
 
     stats_path = RESULTS_DIR / "paired_statistical_comparison.csv"
+    welch_path = RESULTS_DIR / "welch_statistical_comparison.csv"
+
+    write_csv(welch_path, welch_rows)
+
+    differences = [
+        row["difference_success_rate"]
+        for row in per_seed_rows
+    ]
+
+    leave_one_out = [
+        {
+            "excluded_seed": seed,
+            "n_remaining_pairs": len(differences) - 1,
+            "mean_difference_cartesian_minus_joint": mean(
+                d for j, d in enumerate(differences) if j != i
+            )
+        }
+        for i, seed in enumerate(SEEDS)
+    ]
+
+    write_csv(
+        RESULTS_DIR / "leave_one_seed_pair_out.csv",
+        leave_one_out
+    )
 
     with stats_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
@@ -216,7 +315,18 @@ def main() -> None:
             f"Joint={row['joint_success_auc']:.3f}"
         )
 
-    print("\nPAIRED STATISTICAL COMPARISON")
+    print("\nWELCH STATISTICAL COMPARISON (PRIMARY)")
+
+    for row in welch_rows:
+        print(
+            f"{row['metric']}: "
+            f"[{row['difference_95_ci_low']:.6f}, "
+            f"{row['difference_95_ci_high']:.6f}]"
+        )
+
+    print(f"Wrote: {welch_path}")
+
+    print("\nPAIRED STATISTICAL COMPARISON (SENSITIVITY CHECK)")
     print("=" * 72)
 
     for row in statistical_rows:

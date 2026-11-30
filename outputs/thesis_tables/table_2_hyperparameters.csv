@@ -1,0 +1,21 @@
+hyperparameter,value,source
+Algorithm,SAC + HER,train.py
+Network type,MLP,train.py: MultiInputPolicy / vector observations
+Network architecture (actor and critic),"[512, 512, 512]",config.SAC_KWARGS
+Activation function,ReLU,SB3 policy default / override
+Optimizer,Adam,SB3 policy default / override
+Learning rate,0.001,config.SAC_KWARGS
+Discount factor,0.95,config.SAC_KWARGS
+Target-network update (tau),0.05,config.SAC_KWARGS
+Batch size,512,config.SAC_KWARGS
+Replay buffer,1000000,config.SAC_KWARGS
+HER strategy,future,config.HER_KWARGS
+HER sampled goals (k),4,config.HER_KWARGS
+Number of critics,1,config.SAC_KWARGS
+Entropy coefficient,"Automatic, initial 0.1",config.SAC_KWARGS
+Observation clipping,None,train.py/environment.py: no clipping wrapper
+Action clipping,"[-1.0, 1.0]",environment action bounds
+Episode length,50,environment spec
+Learning starts,10000,config.SAC_KWARGS
+Testing,10000,config.EVAL_FREQ
+Number of testing episodes,100,config.N_EVAL_EPISODES

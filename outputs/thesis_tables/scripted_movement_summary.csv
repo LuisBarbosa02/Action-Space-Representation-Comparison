@@ -1,0 +1,3 @@
+action_mode,scenarios,both_waypoints_reached,completed_by_both,mean_steps_common_completed_scenarios,max_steps_common_completed_scenarios,reference_exceeds_joint_scale_steps,total_executed_steps,pct_steps_reference_exceeds_joint_scale
+cartesian,20,20,20,10.2,17,189,204,92.6470588235294
+joint,20,20,20,17.45,34,335,349,95.98853868194843

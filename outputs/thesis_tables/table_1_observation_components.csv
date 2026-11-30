@@ -1,0 +1,14 @@
+component,size
+End-effector position,3
+End-effector velocity,3
+Gripper opening,1
+Object position,3
+Object orientation,3
+Object linear velocity,3
+Object angular velocity,3
+Arm joint positions,7
+Arm joint velocities,7
+General observation,33
+Achieved goal,3
+Desired goal,3
+Total observation,39

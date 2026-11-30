@@ -1,0 +1,3 @@
+action_mode,mean_curve_first_threshold_step,individual_runs_reaching_threshold,mean_steps_among_reaching_runs,sample_sd_steps_among_reaching_runs
+cartesian,750000,4,610000,173397.4240485327
+joint,Not reached,0,nan,nan

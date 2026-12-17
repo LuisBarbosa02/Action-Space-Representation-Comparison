@@ -17,7 +17,7 @@ The experiment used **Python 3.10.21** and the following main package versions:
 
 | Package | Version |
 | --- | --- |
-| Gymnasium | 1.4.0 |
+| Gymnasium | 1.3.0 |
 | Panda-Gym | 3.0.7 |
 | PyBullet | 3.2.7 |
 | Stable-Baselines3 | 2.9.0 |
